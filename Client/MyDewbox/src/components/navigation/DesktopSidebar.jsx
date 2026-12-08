@@ -11,7 +11,7 @@ const DesktopSidebar = ({ isCollapsed = false, onToggleCollapse }) => {
   const { logout } = useAuthStore();
 
   const handleLogout = async () => {
-    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     logout();
     navigate('/signin');
   };

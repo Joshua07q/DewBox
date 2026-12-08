@@ -245,7 +245,7 @@ const SubscribeTo = () => {
       
       // Auto-login after registration
       if (response.token) {
-        localStorage.setItem('token', response.token);
+        sessionStorage.setItem('token', response.token);
         updateAuth(response.user);
         navigate("/firstcontribute");
       } else {

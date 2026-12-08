@@ -13,7 +13,7 @@ function cleanUrl(url: string) {
 // Add auth token to requests
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -34,7 +34,7 @@ api.interceptors.response.use(
 
       if (!isLoginRequest) {
         // Token expired or invalid - redirect to login
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         window.location.href = '/signin';
       }
     }
@@ -55,7 +55,7 @@ export const apiService = {
       const response = await api.post(cleanUrl('/auth/register'), registerData);
       // Store JWT token after successful registration
       if (response.data && response.data.token) {
-        localStorage.setItem('token', response.data.token);
+        sessionStorage.setItem('token', response.data.token);
       }
       return response.data;
     } catch (error: any) {

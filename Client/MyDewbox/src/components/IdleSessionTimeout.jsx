@@ -11,18 +11,18 @@ const IdleSessionTimeout = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isSignedIn || !localStorage.getItem("token")) return undefined;
+    if (!isSignedIn || !sessionStorage.getItem("token")) return undefined;
 
     let timeoutId;
-    let lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY));
+    let lastActivity = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY));
     if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
       lastActivity = Date.now();
-      localStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivity));
+      sessionStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivity));
     }
 
     const endSession = () => {
-      localStorage.removeItem("token");
-      localStorage.removeItem(LAST_ACTIVITY_KEY);
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem(LAST_ACTIVITY_KEY);
       logout();
       navigate("/signin", { replace: true });
     };
@@ -39,7 +39,7 @@ const IdleSessionTimeout = () => {
 
     const recordActivity = () => {
       lastActivity = Date.now();
-      localStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivity));
+      sessionStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivity));
       scheduleTimeout();
     };
 

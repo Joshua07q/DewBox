@@ -57,12 +57,8 @@ const SignIn = () => {
         toast.error("Login failed: No token returned from server.");
         return;
       }
-      localStorage.setItem('token', result.token);
+      sessionStorage.setItem('token', result.token);
 
-      // Handle remember me
-      if (data.rememberMe) {
-        localStorage.setItem('rememberMe', 'true');
-      }
 
       updateAuth(result.user);
       toast.success("Login successful!");
