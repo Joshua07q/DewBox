@@ -26,6 +26,10 @@ async function runMigrations() {
     {
       name: 'Setup Audit Logging',
       file: 'setup-audit-logging.sql'
+    },
+    {
+      name: 'Add ESUSU rotation tracking columns',
+      file: 'add-esusu-rotation-columns.sql'
     }
   ];
 

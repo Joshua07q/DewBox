@@ -282,46 +282,39 @@ const Homepage = () => {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-3xl p-6 bg-[radial-gradient(circle_at_80%_20%,rgba(0,119,182,0.28),transparent_42%),linear-gradient(145deg,#0f1d33,#07111f)] text-white border border-black/25 shadow-lg">
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-white/90 text-[#111827] text-sm font-semibold">
-            <Wallet size={14} />
-            <span>NGN</span>
-          </div>
-          <div className="mt-6 text-[54px] leading-none font-medium tracking-tight">
-            {formatCurrency(userData.walletBalance)}
-          </div>
-          <div className="mt-6 inline-flex items-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm">
-            Wallet ID: {userData.publicId || "N/A"}
-          </div>
-        </div>
-
-        <Card variant="outlined" padding="md" className="rounded-2xl">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide">
-                This Month
-              </div>
-              <div className="text-2xl font-semibold text-[var(--color-text-primary)]">
-                {formatCurrency(contributionStats.thisMonthContributions)}
-              </div>
-            </div>
-            <div className="w-px self-stretch bg-[var(--color-border)]" />
-            <div className="text-right">
-              <div className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide">
-                Average
-              </div>
-              <div className="text-2xl font-semibold text-[var(--color-text-primary)]">
-                {formatCurrency(contributionStats.averageContribution)}
-              </div>
-            </div>
-          </div>
-        </Card>
-
+        {/* ICA + Piggy — prominent top cards */}
         <div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4 space-y-3">
           <h2 className="text-2xl font-semibold text-[var(--color-text-primary)]">
             Your contributions
           </h2>
           <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => toggleContributionInfo("ica")}
+              className="text-left"
+            >
+              <Card
+                variant="flat"
+                padding="md"
+                className={`rounded-2xl border ${
+                  expandedContributionInfo === "ica"
+                    ? "border-[var(--color-primary)]"
+                    : "border-[var(--color-border)]"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <Target className="text-[#0066FF]" size={20} />
+                  <span className="text-xs text-[var(--color-text-secondary)]">
+                    {icaProgress.toFixed(0)}%
+                  </span>
+                </div>
+                <div className="text-xs text-[var(--color-text-secondary)] mb-1">ICA Progress</div>
+                <div className="text-lg font-semibold text-[var(--color-text-primary)]">
+                  {formatCurrency(userData.icaBalance)}
+                </div>
+              </Card>
+            </button>
+
             <button
               type="button"
               onClick={() => toggleContributionInfo("piggy")}
@@ -350,33 +343,6 @@ const Homepage = () => {
                 </div>
               </Card>
             </button>
-
-            <button
-              type="button"
-              onClick={() => toggleContributionInfo("ica")}
-              className="text-left"
-            >
-              <Card
-                variant="flat"
-                padding="md"
-                className={`rounded-2xl border ${
-                  expandedContributionInfo === "ica"
-                    ? "border-[var(--color-primary)]"
-                    : "border-[var(--color-border)]"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <Target className="text-[#0066FF]" size={20} />
-                  <span className="text-xs text-[var(--color-text-secondary)]">
-                    {icaProgress.toFixed(0)}%
-                  </span>
-                </div>
-                <div className="text-xs text-[var(--color-text-secondary)] mb-1">ICA Progress</div>
-                <div className="text-lg font-semibold text-[var(--color-text-primary)]">
-                  {formatCurrency(userData.icaBalance)}
-                </div>
-              </Card>
-            </button>
           </div>
           {expandedContributionInfo && (
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3">
@@ -390,6 +356,53 @@ const Homepage = () => {
           )}
         </div>
 
+        {/* Contribute CTA */}
+        <button
+          onClick={() => navigate("/dashboard/contribute")}
+          className="w-full flex items-center justify-center gap-3 p-4 rounded-2xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all duration-150"
+        >
+          <TrendingUp className="w-5 h-5 text-white" />
+          <span className="text-base font-semibold text-white">Contribute Now</span>
+        </button>
+
+        {/* Wallet Balance */}
+        <div className="relative overflow-hidden rounded-3xl p-6 bg-[radial-gradient(circle_at_80%_20%,rgba(0,119,182,0.28),transparent_42%),linear-gradient(145deg,#0f1d33,#07111f)] text-white border border-black/25 shadow-lg">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-white/90 text-[#111827] text-sm font-semibold">
+            <Wallet size={14} />
+            <span>NGN</span>
+          </div>
+          <div className="mt-6 text-[54px] leading-none font-medium tracking-tight">
+            {formatCurrency(userData.walletBalance)}
+          </div>
+          <div className="mt-6 inline-flex items-center rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm">
+            Wallet ID: {userData.publicId || "N/A"}
+          </div>
+        </div>
+
+        {/* This Month Stats */}
+        <Card variant="outlined" padding="md" className="rounded-2xl">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide">
+                This Month
+              </div>
+              <div className="text-2xl font-semibold text-[var(--color-text-primary)]">
+                {formatCurrency(contributionStats.thisMonthContributions)}
+              </div>
+            </div>
+            <div className="w-px self-stretch bg-[var(--color-border)]" />
+            <div className="text-right">
+              <div className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide">
+                Average
+              </div>
+              <div className="text-2xl font-semibold text-[var(--color-text-primary)]">
+                {formatCurrency(contributionStats.averageContribution)}
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Recent Transactions */}
         <div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
           <h2 className="text-2xl font-semibold text-[var(--color-text-primary)] mb-3">
             Recent transactions
@@ -441,16 +454,16 @@ const Homepage = () => {
         </div>
       </div>
 
-      <div className="hidden lg:block">
+      <div className="hidden lg:block space-y-6">
         {showPendingFeeNotice && !hasFeeTransaction && (
-          <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
             <p className="text-sm font-medium text-amber-900">First contribution fee pending</p>
             <p className="text-xs text-amber-800 mt-1">
               You skipped the fee for now. It will be removed from your first contribution.
             </p>
           </div>
         )}
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
               Welcome back, {userData.name}
@@ -461,246 +474,257 @@ const Homepage = () => {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
-            <Card variant="elevated" padding="lg" className="mb-6">
-              <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)] mb-3 font-medium">
-                <Wallet size={16} />
-                <span>Wallet Balance</span>
+        {/* ICA + Piggy — prominent top row */}
+        <div className="grid md:grid-cols-2 gap-5">
+          <Card
+            variant="elevated"
+            padding="lg"
+            className={`cursor-pointer border ${
+              expandedContributionInfo === "ica"
+                ? "border-[var(--color-primary)]"
+                : "border-transparent"
+            }`}
+            onClick={() => toggleContributionInfo("ica")}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#E6F0FF] flex items-center justify-center">
+                  <Target className="text-[#0066FF]" size={24} />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-[var(--color-text-secondary)]">ICA Progress</div>
+                  <div className="text-xs text-[var(--color-text-secondary)]">Yearly investment goal</div>
+                </div>
               </div>
-              <div className="text-4xl font-bold text-[var(--color-text-primary)] mb-2 tracking-tight">
-                {formatCurrency(userData.walletBalance)}
-              </div>
-              <div className="text-sm text-[var(--color-text-secondary)] mb-6">
-                Available to spend or contribute
-              </div>
-
-              <button
-                onClick={() => navigate("/dashboard/contribute")}
-                className="w-full flex flex-col items-center justify-center p-4 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all duration-150"
-              >
-                <TrendingUp className="w-5 h-5 mb-2 text-white" />
-                <div className="text-sm font-semibold text-white">Contribute</div>
-              </button>
-            </Card>
-
-            <div className="space-y-4">
-              <Card variant="flat" padding="md">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="text-sm font-medium text-[var(--color-text-secondary)]">
-                    Average Contribution
-                  </div>
-                  <Clock className="text-[var(--color-text-secondary)]" size={18} />
-                </div>
-                <div className="text-2xl font-bold text-[var(--color-text-primary)] mb-1">
-                  {formatCurrency(contributionStats.averageContribution)}
-                </div>
-                <div className="text-xs text-[var(--color-text-secondary)]">Per successful contribution</div>
-              </Card>
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              <Card
-                variant="elevated"
-                padding="lg"
-                className={`cursor-pointer border ${
-                  expandedContributionInfo === "piggy"
-                    ? "border-[var(--color-primary)]"
-                    : "border-transparent"
-                }`}
-                onClick={() => toggleContributionInfo("piggy")}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#E6F0FF] flex items-center justify-center">
-                      <PiggyBank className="text-[#0066FF]" size={24} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-[var(--color-text-secondary)]">
-                        Piggy Contributions
-                      </div>
-                      <div className="text-xs text-[var(--color-text-secondary)]">Monthly savings</div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-[var(--color-text-primary)] mb-3">
-                  {formatCurrency(userData.piggyBalance)}
-                </div>
-                <div className="mb-3">
-                  <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1">
-                    <span>{piggyProgress.toFixed(0)}% of NGN 50,000 goal</span>
-                  </div>
-                  <div className="w-full h-2 bg-[var(--color-border-light)] rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${piggyProgress}%` }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                      className="h-full bg-gradient-to-r from-[#0077B6] to-[#0066FF] rounded-full"
-                    />
-                  </div>
-                </div>
-                <button
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    navigate("/dashboard/contribute");
-                  }}
-                  className="text-sm text-[#0066FF] hover:underline font-medium"
-                >
-                  Add to Piggy -&gt;
-                </button>
-                {expandedContributionInfo === "piggy" && (
-                  <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
-                    {contributionDetails.piggy.body}
-                  </div>
-                )}
-              </Card>
-
-              <Card
-                variant="elevated"
-                padding="lg"
-                className={`cursor-pointer border ${
-                  expandedContributionInfo === "ica"
-                    ? "border-[var(--color-primary)]"
-                    : "border-transparent"
-                }`}
-                onClick={() => toggleContributionInfo("ica")}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#E6F0FF] flex items-center justify-center">
-                      <Target className="text-[#0066FF]" size={24} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-[var(--color-text-secondary)]">ICA Progress</div>
-                      <div className="text-xs text-[var(--color-text-secondary)]">Yearly investment goal</div>
-                    </div>
-                  </div>
-                  {icaProgress >= 100 && (
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                      <Award className="text-green-600" size={16} />
-                    </div>
-                  )}
-                </div>
-                <div className="text-3xl font-bold text-[var(--color-text-primary)] mb-3">
-                  {formatCurrency(userData.icaBalance)}
-                </div>
-                <div className="mb-3">
-                  <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1">
-                    <span>{icaProgress.toFixed(0)}% of NGN 100,000 goal</span>
-                    {icaProgress >= 100 && (
-                      <span className="text-green-600 font-semibold">Goal Reached!</span>
-                    )}
-                  </div>
-                  <div className="w-full h-2 bg-[var(--color-border-light)] rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${icaProgress}%` }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                      className="h-full bg-gradient-to-r from-[#0066FF] to-[#0052CC] rounded-full"
-                    />
-                  </div>
-                </div>
-                {icaProgress < 100 && (
-                  <div className="text-xs text-[var(--color-text-secondary)] mb-3">
-                    {formatCurrency(100000 - userData.icaBalance)} remaining to reach goal
-                  </div>
-                )}
-                <button
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    navigate("/dashboard/contribute");
-                  }}
-                  className="text-sm text-[#0066FF] hover:underline font-medium"
-                >
-                  {icaProgress >= 100 ? "Continue Contributing -&gt;" : "Contribute to ICA -&gt;"}
-                </button>
-                {expandedContributionInfo === "ica" && (
-                  <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
-                    {contributionDetails.ica.body}
-                  </div>
-                )}
-              </Card>
-            </div>
-
-            <Card variant="elevated" padding="lg">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                  <Clock className="text-[var(--color-text-secondary)]" size={20} />
-                  <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Recent Activity</h3>
-                </div>
-                <button
-                  onClick={() => navigate("/dashboard/wallet")}
-                  className="text-sm text-[#0066FF] hover:underline font-medium"
-                >
-                  View All
-                </button>
-              </div>
-
-              {transactionsLoading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-16 bg-[var(--color-surface-elevated)] rounded-lg animate-pulse" />
-                  ))}
-                </div>
-              ) : recentActivity.length > 0 ? (
-                <div className="space-y-3">
-                  {recentActivity.map((transaction) => {
-                    const isCredit =
-                      transaction.type?.toLowerCase() === "ica" ||
-                      transaction.type?.toLowerCase() === "piggy" ||
-                      transaction.type?.toLowerCase() === "contribution";
-
-                    return (
-                      <div
-                        key={transaction.id}
-                        className="flex items-center justify-between p-4 bg-[var(--color-surface)] rounded-xl hover:bg-[var(--color-surface-elevated)] transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              isCredit ? "bg-green-100" : "bg-red-100"
-                            }`}
-                          >
-                            {isCredit ? (
-                              <TrendingUp className="text-green-600" size={18} />
-                            ) : (
-                              <ArrowRight className="text-red-600" size={18} />
-                            )}
-                          </div>
-                          <div>
-                            <div className="font-medium text-[var(--color-text-primary)]">
-                              {getRecentTransactionLabel(transaction)}
-                            </div>
-                            <div className="text-xs text-[var(--color-text-secondary)]">
-                              {formatDate(transaction.createdAt)}
-                            </div>
-                          </div>
-                        </div>
-                        <div className={`font-semibold ${isCredit ? "text-green-600" : "text-red-600"}`}>
-                          {isCredit ? "+" : "-"}
-                          {formatCurrency(transaction.amount)}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-[var(--color-text-secondary)]">
-                  <Clock className="mx-auto mb-3 opacity-30" size={48} />
-                  <p>No recent activity</p>
-                  <button
-                    onClick={() => navigate("/dashboard/contribute")}
-                    className="mt-3 text-[#0066FF] hover:underline font-medium"
-                  >
-                    Make your first contribution
-                  </button>
+              {icaProgress >= 100 && (
+                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                  <Award className="text-green-600" size={16} />
                 </div>
               )}
-            </Card>
-          </div>
+            </div>
+            <div className="text-3xl font-bold text-[var(--color-text-primary)] mb-3">
+              {formatCurrency(userData.icaBalance)}
+            </div>
+            <div className="mb-3">
+              <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1">
+                <span>{icaProgress.toFixed(0)}% of NGN 100,000 goal</span>
+                {icaProgress >= 100 && (
+                  <span className="text-green-600 font-semibold">Goal Reached!</span>
+                )}
+              </div>
+              <div className="w-full h-2 bg-[var(--color-border-light)] rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${icaProgress}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="h-full bg-gradient-to-r from-[#0066FF] to-[#0052CC] rounded-full"
+                />
+              </div>
+            </div>
+            {icaProgress < 100 && (
+              <div className="text-xs text-[var(--color-text-secondary)] mb-3">
+                {formatCurrency(100000 - userData.icaBalance)} remaining to reach goal
+              </div>
+            )}
+            <button
+              onClick={(event) => {
+                event.stopPropagation();
+                navigate("/dashboard/contribute");
+              }}
+              className="text-sm text-[#0066FF] hover:underline font-medium"
+            >
+              {icaProgress >= 100 ? "Continue Contributing ->" : "Contribute to ICA ->"}
+            </button>
+            {expandedContributionInfo === "ica" && (
+              <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+                {contributionDetails.ica.body}
+              </div>
+            )}
+          </Card>
+
+          <Card
+            variant="elevated"
+            padding="lg"
+            className={`cursor-pointer border ${
+              expandedContributionInfo === "piggy"
+                ? "border-[var(--color-primary)]"
+                : "border-transparent"
+            }`}
+            onClick={() => toggleContributionInfo("piggy")}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#E6F0FF] flex items-center justify-center">
+                  <PiggyBank className="text-[#0066FF]" size={24} />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-[var(--color-text-secondary)]">
+                    Piggy Contributions
+                  </div>
+                  <div className="text-xs text-[var(--color-text-secondary)]">Monthly savings</div>
+                </div>
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-[var(--color-text-primary)] mb-3">
+              {formatCurrency(userData.piggyBalance)}
+            </div>
+            <div className="mb-3">
+              <div className="flex justify-between text-xs text-[var(--color-text-secondary)] mb-1">
+                <span>{piggyProgress.toFixed(0)}% of NGN 50,000 goal</span>
+              </div>
+              <div className="w-full h-2 bg-[var(--color-border-light)] rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${piggyProgress}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="h-full bg-gradient-to-r from-[#0077B6] to-[#0066FF] rounded-full"
+                />
+              </div>
+            </div>
+            <button
+              onClick={(event) => {
+                event.stopPropagation();
+                navigate("/dashboard/contribute");
+              }}
+              className="text-sm text-[#0066FF] hover:underline font-medium"
+            >
+              Add to Piggy ->
+            </button>
+            {expandedContributionInfo === "piggy" && (
+              <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+                {contributionDetails.piggy.body}
+              </div>
+            )}
+          </Card>
         </div>
+
+        {/* Contribute CTA — full width */}
+        <button
+          onClick={() => navigate("/dashboard/contribute")}
+          className="w-full flex items-center justify-center gap-3 p-4 rounded-2xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all duration-150"
+        >
+          <TrendingUp className="w-5 h-5 text-white" />
+          <span className="text-base font-semibold text-white">Contribute Now</span>
+        </button>
+
+        {/* Wallet Balance + This Month Stats */}
+        <div className="grid md:grid-cols-2 gap-5">
+          <Card variant="elevated" padding="lg">
+            <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)] mb-3 font-medium">
+              <Wallet size={16} />
+              <span>Wallet Balance</span>
+            </div>
+            <div className="text-3xl font-bold text-[var(--color-text-primary)] mb-1 tracking-tight">
+              {formatCurrency(userData.walletBalance)}
+            </div>
+            <div className="text-sm text-[var(--color-text-secondary)]">
+              Available to spend or contribute
+            </div>
+          </Card>
+
+          <Card variant="elevated" padding="lg">
+            <div className="grid grid-cols-2 gap-6 h-full">
+              <div>
+                <div className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+                  This Month
+                </div>
+                <div className="text-3xl font-bold text-[var(--color-text-primary)] tracking-tight">
+                  {formatCurrency(contributionStats.thisMonthContributions)}
+                </div>
+                <div className="text-xs text-[var(--color-text-secondary)] mt-1">Total contributed</div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="text-sm font-medium text-[var(--color-text-secondary)]">
+                    Average
+                  </div>
+                  <Clock className="text-[var(--color-text-secondary)]" size={16} />
+                </div>
+                <div className="text-3xl font-bold text-[var(--color-text-primary)] tracking-tight">
+                  {formatCurrency(contributionStats.averageContribution)}
+                </div>
+                <div className="text-xs text-[var(--color-text-secondary)] mt-1">Per contribution</div>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Recent Activity */}
+        <Card variant="elevated" padding="lg">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <Clock className="text-[var(--color-text-secondary)]" size={20} />
+              <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Recent Activity</h3>
+            </div>
+            <button
+              onClick={() => navigate("/dashboard/wallet")}
+              className="text-sm text-[#0066FF] hover:underline font-medium"
+            >
+              View All
+            </button>
+          </div>
+
+          {transactionsLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-16 bg-[var(--color-surface-elevated)] rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : recentActivity.length > 0 ? (
+            <div className="space-y-3">
+              {recentActivity.map((transaction) => {
+                const isCredit =
+                  transaction.type?.toLowerCase() === "ica" ||
+                  transaction.type?.toLowerCase() === "piggy" ||
+                  transaction.type?.toLowerCase() === "contribution";
+
+                return (
+                  <div
+                    key={transaction.id}
+                    className="flex items-center justify-between p-4 bg-[var(--color-surface)] rounded-xl hover:bg-[var(--color-surface-elevated)] transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                          isCredit ? "bg-green-100" : "bg-red-100"
+                        }`}
+                      >
+                        {isCredit ? (
+                          <TrendingUp className="text-green-600" size={18} />
+                        ) : (
+                          <ArrowRight className="text-red-600" size={18} />
+                        )}
+                      </div>
+                      <div>
+                        <div className="font-medium text-[var(--color-text-primary)]">
+                          {getRecentTransactionLabel(transaction)}
+                        </div>
+                        <div className="text-xs text-[var(--color-text-secondary)]">
+                          {formatDate(transaction.createdAt)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className={`font-semibold ${isCredit ? "text-green-600" : "text-red-600"}`}>
+                      {isCredit ? "+" : "-"}
+                      {formatCurrency(transaction.amount)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-[var(--color-text-secondary)]">
+              <Clock className="mx-auto mb-3 opacity-30" size={48} />
+              <p>No recent activity</p>
+              <button
+                onClick={() => navigate("/dashboard/contribute")}
+                className="mt-3 text-[#0066FF] hover:underline font-medium"
+              >
+                Make your first contribution
+              </button>
+            </div>
+          )}
+        </Card>
       </div>
 
       <AnimatePresence>
