@@ -277,7 +277,7 @@ const Profile = () => {
   }, [subscriber]);
 
   const handleSignOut = () => {
-    localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     logout();
     toast.success("Signed out successfully");
     navigate("/signin");

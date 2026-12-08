@@ -1,5 +1,12 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
+
+// Sessions live in sessionStorage (cleared when the tab closes) and end after
+// 15 minutes idle (see IdleSessionTimeout). Remove credentials that older
+// versions left in localStorage.
+["token", "auth-storage", "auth-last-activity", "rememberMe"].forEach((key) =>
+  localStorage.removeItem(key),
+);
 
 export const userStore = create(
   persist(
@@ -50,7 +57,8 @@ export const useAuthStore = create(
       logout: () => set({ isSignedIn: false, user: null }),
     }),
     {
-      name: 'auth-storage', // unique name for localStorage key
+      name: 'auth-storage',
+      storage: createJSONStorage(() => sessionStorage),
     }
   )
 );
