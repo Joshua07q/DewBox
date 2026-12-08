@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authenticateToken = require('../middleware/auth');
 const db = require('../db');
-const bcrypt = require('bcryptjs');
+const authService = require('../services/authService');
 const { auditGDPRAction } = require('../middleware/auditLogger');
 
 /**
@@ -79,8 +79,8 @@ router.delete('/delete-account', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
     
-    const isValid = await bcrypt.compare(password, user[0].password);
-    
+    const isValid = await authService.verifyAndUpgradePassword(user[0], password);
+
     if (!isValid || confirmation !== 'DELETE MY ACCOUNT') {
       return res.status(403).json({ 
         error: 'Invalid confirmation. Please enter your password and type "DELETE MY ACCOUNT"' 

@@ -171,8 +171,8 @@ router.post('/', authenticateToken, sensitiveWriteLimiter, async (req, res) => {
         return res.status(400).json({ status: 'error', message: 'Password is required for this transaction' });
       }
 
-      const bcrypt = require('bcrypt');
-      const passwordMatch = await bcrypt.compare(password, user.password);
+      const authService = require('../services/authService');
+      const passwordMatch = await authService.verifyAndUpgradePassword(user, password);
       if (!passwordMatch) {
         return res.status(401).json({ status: 'error', message: 'Invalid password' });
       }

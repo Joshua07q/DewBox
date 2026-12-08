@@ -411,49 +411,63 @@ router.post('/', authenticateToken, sensitiveWriteLimiter, async (req, res) => {
           [amountNumber, req.user.id]
         );
       } else if (effectiveContributionType === 'ESUSU') {
-        await connection.rollback();
-        return res.status(400).json({
-          status: 'error',
-          message: 'eSusu contributions are handled through your eSusu group flow.'
+        // ESUSU: Check if user has joined ESUSU group
+        const [subscriberRows] = await connection.query(
+          'SELECT joinEsusu FROM subscribers WHERE id = ?',
+          [user.subscriber_id]
+        );
+
+        if (!subscriberRows.length || !(subscriberRows[0].joinEsusu === true || subscriberRows[0].joinEsusu === 'yes')) {
+          await connection.rollback();
+          return res.status(400).json({
+            status: 'error',
+            message: 'You need to join an eSusu group before making contributions.'
+          });
+        }
+
+        // ESUSU: Check if coop_id is provided and user is member
+        if (!req.body.coop_id) {
+          await connection.rollback();
+          return res.status(400).json({
+            status: 'error',
+            message: 'ESUSU contributions require a coop_id'
+          });
+        }
+
+        const [coopMemberRows] = await connection.query(
+          'SELECT coop_id FROM coop_members WHERE coop_mdbx_subscriber_id = ? AND coop_id = ?',
+          [user.subscriber_id, req.body.coop_id]
+        );
+
+        if (coopMemberRows.length === 0) {
+          await connection.rollback();
+          return res.status(400).json({
+            status: 'error',
+            message: 'You must be a member of the specified coop to contribute'
+          });
+        }
+
+        // ESUSU: Record contribution through coop system
+        // Record the contribution
+        await connection.query(
+          `INSERT INTO contributions (id, userId, type, amount, contribution_date, year, month, coop_id, createdAt)
+           VALUES (UUID(), ?, ?, ?, CURDATE(), ?, ?, ?, NOW(6))`,
+          [user.id, effectiveContributionType, amountNumber, year, month, req.body.coop_id]
+        );
+
+        await connection.query(
+          `INSERT INTO transaction (id, type, amount, currency, status, userId, createdAt)
+           VALUES (UUID(), ?, ?, 'NGN', 'completed', ?, NOW(6))`,
+          ['contribution', amountNumber, user.id]
+        );
+
+        // Update ESUSU-specific balances
+        await updateSubscriberBalanceForContribution(connection, {
+          subscriberId: user.subscriber_id,
+          amount: amountNumber,
+          contributionType: effectiveContributionType
         });
       }
-
-      await connection.query(
-        `INSERT INTO contributions (id, userId, type, amount, contribution_date, year, month, createdAt) 
-         VALUES (UUID(), ?, ?, ?, CURDATE(), ?, ?, NOW(6))`,
-        [req.user.id, effectiveContributionType, amountNumber, year, month]
-      );
-
-      await connection.query(
-        `INSERT INTO transaction (id, type, amount, currency, status, userId, createdAt) 
-         VALUES (UUID(), ?, ?, 'NGN', 'completed', ?, NOW(6))`,
-        ['contribution', amountNumber, req.user.id]
-      );
-
-      await updateSubscriberBalanceForContribution(connection, {
-        subscriberId: user.subscriber_id,
-        amount: amountNumber,
-        contributionType: effectiveContributionType
-      });
-
-      await connection.commit();
-
-      return res.json({
-        status: 'success',
-        message: `${effectiveContributionType} contribution successful`,
-        data: {
-          type: effectiveContributionType,
-          requestedType: txContributionDecision.requestedType,
-          ruleNotice: txContributionDecision.ruleNotice,
-          amount: amountNumber,
-          description:
-            effectiveContributionType === 'ICA'
-              ? 'Investment Cooperative Account - Join an investment cooperative group. Rotating collection'
-              : 'Piggy Savings - Flexible savings in your piggy balance',
-          year,
-          month
-        }
-      });
     } catch (err) {
       await connection.rollback();
       throw err;
@@ -695,52 +709,90 @@ router.get('/verify/:reference', authenticateToken, paymentVerifyLimiter, async 
             [amount, userId]
           );
         } else if (effectiveContributionType === 'ESUSU') {
-          // ESUSU: Handled by coop system - just record the transaction
-          // The coop service will handle the actual contribution logic
-        }
+          // ESUSU: Check if user has joined ESUSU group
+          const [subscriberRows] = await connection.query(
+            'SELECT joinEsusu FROM subscribers WHERE id = ?',
+            [userId]
+          );
 
-        // Record contribution
-        await connection.query(
-          `INSERT INTO contributions (id, userId, type, amount, contribution_date, year, month, createdAt) 
-           VALUES (UUID(), ?, ?, ?, CURDATE(), ?, ?, NOW(6))`,
-          [userId, effectiveContributionType, amount, year, month]
-        );
-
-        // Mark the latest matching pending transaction as completed (fallback to insert if missing).
-        await connection.query(
-          `UPDATE transaction SET status = 'completed' WHERE id = ?`,
-          [pendingContributionRows[0].id]
-        );
-
-        await updateSubscriberBalanceForContribution(connection, {
-          subscriberId: userRows[0].subscriber_id,
-          amount,
-          contributionType: effectiveContributionType
-        });
-
-        await connection.commit();
-
-        return res.json({
-          status: 'success',
-          message: `${effectiveContributionType} contribution verified successfully`,
-          data: { 
-            amount, 
-            reference, 
-            userId,
-            contributionType: effectiveContributionType,
-            requestedType: contributionDecision.requestedType,
-            ruleNotice: contributionDecision.ruleNotice,
-            year,
-            month,
-            verification: verificationData,
-            receipt
+          if (!subscriberRows.length || !(subscriberRows[0].joinEsusu === true || subscriberRows[0].joinEsusu === 'yes')) {
+            await connection.rollback();
+            return res.status(400).json({
+              status: 'error',
+              message: 'You need to join an eSusu group before making contributions.'
+            });
           }
-        });
+
+          // ESUSU: Check if user is member of the specified coop
+          const [coopMemberRows] = await connection.query(
+            'SELECT coop_id FROM coop_members WHERE coop_mdbx_subscriber_id = ? AND coop_id = ?',
+            [userId, req.body.coop_id]
+          );
+
+          if (!req.body.coop_id || coopMemberRows.length === 0) {
+            await connection.rollback();
+            return res.status(400).json({
+              status: 'error',
+              message: 'ESUSU contributions require a valid coop_id and membership in that coop'
+            });
+          }
+
+          // ESUSU: Update ESUSU-specific balances (common code handles contribution recording)
+          await connection.query(
+            `UPDATE subscriber_balance
+             SET mtd_esusu = COALESCE(mtd_esusu, 0) + ?,
+                 ytd_esusu = COALESCE(ytd_esusu, 0) + ?
+             WHERE subscriber_id = ?`,
+            [amount, amount, userRows[0]?.subscriber_id || null]
+          );
+
+          // Update yearly summary for ESUSU contributions
+          await connection.query(
+            `INSERT INTO yearly_summary (year, subscriber_id, coop_esuso)
+             VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE coop_esuso = coop_esuso + ?`,
+            [year, userRows[0]?.subscriber_id || null, amount, amount]
+          );
+
+          // Record contribution with coop_id
+          await connection.query(
+            `INSERT INTO contributions (id, userId, type, amount, contribution_date, year, month, coop_id, createdAt)
+             VALUES (UUID(), ?, ?, ?, CURDATE(), ?, ?, ?, NOW(6))`,
+            [userId, effectiveContributionType, amount, year, month, req.body.coop_id]
+          );
+        }
       } catch (dbErr) {
         await connection.rollback();
         throw dbErr;
       }
+
+      await connection.commit();
+
+      return res.json({
+        status: 'success',
+        message: `${effectiveContributionType} contribution verified successfully`,
+        data: {
+          amount,
+          reference,
+          userId,
+          contributionType: effectiveContributionType,
+          requestedType: contributionDecision.requestedType,
+          ruleNotice: contributionDecision.ruleNotice,
+          year,
+          month,
+          verification: verificationData,
+          receipt
+        }
+      });
+    } catch (err) {
+      res.status(500).json({
+        status: 'error',
+        message: 'Failed to verify payment'
+      });
+    } finally {
+      connection.release();
     }
+  });
 
     res.status(400).json({ status: 'error', message: 'Payment verification failed' });
   } catch (err) {

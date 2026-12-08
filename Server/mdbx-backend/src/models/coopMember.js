@@ -33,7 +33,11 @@ class CoopMember {
 
   static async findByCoopId(coopId) {
     const [rows] = await db.query(
-      'SELECT * FROM coop_members WHERE coop_id = ?',
+      `SELECT *,
+              DATE_FORMAT(date_joined, '%Y-%m-%d %H:%i:%s') as date_joined
+       FROM coop_members
+       WHERE coop_id = ?
+       ORDER BY date_joined`,
       [coopId]
     );
     return rows;

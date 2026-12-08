@@ -1,5 +1,6 @@
 const express = require('express');
 const authenticateToken = require('../middleware/auth');
+const isAdmin = require('../middleware/adminAuth');
 const pool = require('../db');
 
 const router = express.Router();
@@ -8,21 +9,6 @@ const router = express.Router();
 router.get('/test', (req, res) => {
   res.json({ status: 'success', message: 'Admin routes are working!' });
 });
-
-// Admin middleware
-const isAdmin = async (req, res, next) => {
-  const adminId = process.env.ADMIN_USER_ID;
-  
-  if (!adminId) {
-    return res.status(500).json({ status: 'error', message: 'Admin not configured' });
-  }
-  
-  if (req.user.id !== adminId) {
-    return res.status(403).json({ status: 'error', message: 'Access denied. Admin only.' });
-  }
-  
-  next();
-};
 
 // Get all contributions summary
 router.get('/contributions/summary', authenticateToken, isAdmin, async (req, res) => {
@@ -146,57 +132,6 @@ router.get('/wallet', authenticateToken, isAdmin, async (req, res) => {
   } catch (err) {
     console.error('Admin wallet error:', err);
     res.status(500).json({ status: 'error', message: 'Failed to get admin wallet' });
-  }
-});
-
-// Run database migration to add esusu_balance column (temporary - no auth for testing)
-router.get('/migrate/esusu-balance-test', async (req, res) => {
-  try {
-    const connection = await pool.getConnection();
-    
-    try {
-      // Check if column already exists
-      const [columns] = await connection.query(
-        "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'subscribers' AND COLUMN_NAME = 'esusu_balance'"
-      );
-
-      if (columns.length > 0) {
-        connection.release();
-        return res.json({
-          status: 'success',
-          message: 'esusu_balance column already exists',
-          alreadyExists: true
-        });
-      }
-
-      // Add the column
-      await connection.query(
-        "ALTER TABLE subscribers ADD COLUMN esusu_balance DECIMAL(15,2) DEFAULT 0.00 COMMENT 'Esusu contribution balance'"
-      );
-      
-      // Update existing records
-      await connection.query(
-        "UPDATE subscribers SET esusu_balance = 0.00 WHERE esusu_balance IS NULL"
-      );
-
-      connection.release();
-
-      res.json({
-        status: 'success',
-        message: 'esusu_balance column added successfully',
-        alreadyExists: false
-      });
-    } catch (error) {
-      connection.release();
-      throw error;
-    }
-  } catch (err) {
-    console.error('Migration error:', err);
-    res.status(500).json({ 
-      status: 'error', 
-      message: 'Failed to run migration',
-      error: err.message 
-    });
   }
 });
 

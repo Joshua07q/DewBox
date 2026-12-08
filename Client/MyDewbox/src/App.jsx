@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import "react-toastify/dist/ReactToastify.css";
 import RoutesConfig from "./routes";
 import { useThemeInit } from "./hooks/useThemeInit";
+import IdleSessionTimeout from "./components/IdleSessionTimeout";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +32,7 @@ const App = () => {
     >
       <QueryClientProvider client={queryClient}>
         <ErrorBoundary>
+          <IdleSessionTimeout />
           <RoutesConfig />
           <ToastContainer
             position="top-right"
