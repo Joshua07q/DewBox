@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authstore";
 
-export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+export const IDLE_TIMEOUT_MS = 150 * 1000;
 const CHECK_INTERVAL_MS = 1000;
 const LAST_ACTIVITY_KEY = "auth-last-activity";
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "scroll", "touchstart"];
@@ -77,7 +77,7 @@ const IdleSessionTimeout = () => {
           You were logged out due to inactivity
         </h2>
         <p className="mt-2 text-sm text-gray-600">
-          For your security, we signed you out after 15 minutes without activity.
+          For your security, we signed you out after 2 minutes 30 seconds without activity.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button
