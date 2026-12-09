@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 // Sessions live in sessionStorage (cleared when the tab closes) and end after
-// 15 minutes idle (see IdleSessionTimeout). Remove credentials that older
+// 2m30s idle (see IdleSessionTimeout). Remove credentials that older
 // versions left in localStorage.
 ["token", "auth-storage", "auth-last-activity", "rememberMe"].forEach((key) =>
   localStorage.removeItem(key),
