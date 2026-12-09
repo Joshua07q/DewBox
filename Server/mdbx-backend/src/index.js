@@ -46,7 +46,7 @@ if (process.env.NODE_ENV === 'production') {
 // Setting CORS_ORIGINS=* allows every origin (wildcard mode, credentials off).
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
-  ...(process.env.CORS_ORIGINS || '').split(',')
+  ...(process.env.CORS_ORIGINS || '*').split(',')
 ].map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
 
 const allowAllOrigins = allowedOrigins.includes('*');
