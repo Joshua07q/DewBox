@@ -1,0 +1,120 @@
+name: Deploy dev
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy dev
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Client/MyDewbox/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: Client/MyDewbox
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: Client/MyDewbox
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_PAYSTACK_PUBLIC_KEY: ${{ secrets.VITE_PAYSTACK_PUBLIC_KEY }}
+        run: npm run build
+
+      - name: Check deployment configuration
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          REMOTE_RESTART_COMMAND: ${{ secrets.REMOTE_RESTART_COMMAND }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+        shell: bash
+        run: |
+          required=(SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DEPLOY_PATH REMOTE_RESTART_COMMAND DB_HOST DB_USERNAME DB_PASSWORD DB_NAME JWT_SECRET PAYSTACK_SECRET_KEY FRONTEND_URL)
+          for name in "${required[@]}"; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing required dev environment secret: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Prepare SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Copy app and environment to dev server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          REMOTE_RESTART_COMMAND: ${{ secrets.REMOTE_RESTART_COMMAND }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+          ADMIN_USER_ID: ${{ secrets.ADMIN_USER_ID }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_PAYSTACK_PUBLIC_KEY: ${{ secrets.VITE_PAYSTACK_PUBLIC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/deploy/server" "$RUNNER_TEMP/deploy/client"
+          rsync -az --delete --exclude='.env' --exclude='node_modules' --exclude='.git' Server/mdbx-backend/ "$RUNNER_TEMP/deploy/server/"
+          rsync -az --delete Client/MyDewbox/dist/ "$RUNNER_TEMP/deploy/client/"
+          {
+            printf 'NODE_ENV=development\n'
+            printf 'PORT=4000\n'
+            printf 'DB_HOST=%s\n' "$DB_HOST"
+            printf 'DB_PORT=%s\n' "${DB_PORT:-3306}"
+            printf 'DB_USERNAME=%s\n' "$DB_USERNAME"
+            printf 'DB_PASSWORD=%s\n' "$DB_PASSWORD"
+            printf 'DB_NAME=%s\n' "$DB_NAME"
+            printf 'JWT_SECRET=%s\n' "$JWT_SECRET"
+            printf 'JWT_EXPIRES_IN=%s\n' "${JWT_EXPIRES_IN:-7d}"
+            printf 'PAYSTACK_SECRET_KEY=%s\n' "$PAYSTACK_SECRET_KEY"
+            printf 'FRONTEND_URL=%s\n' "$FRONTEND_URL"
+            printf 'ADMIN_USER_ID=%s\n' "${ADMIN_USER_ID:-}"
+          } > "$RUNNER_TEMP/deploy/server/.env"
+          chmod 600 "$RUNNER_TEMP/deploy/server/.env"
+          ssh "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/server' '$DEPLOY_PATH/client'"
+          rsync -az --delete "$RUNNER_TEMP/deploy/server/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/server/"
+          rsync -az --delete "$RUNNER_TEMP/deploy/client/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/client/"
+          ssh "$SSH_USER@$SSH_HOST" "cd '$DEPLOY_PATH/server' && npm ci --omit=dev && $REMOTE_RESTART_COMMAND"

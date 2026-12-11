@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install frontend dependencies
+        working-directory: Client/MyDewbox
+        run: npm ci
+
+      - name: Lint frontend
+        working-directory: Client/MyDewbox
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: Client/MyDewbox
+        run: npm run build
+
+      - name: Install backend dependencies
+        working-directory: Server/mdbx-backend
+        run: npm ci
+
+      - name: Check backend JavaScript syntax
+        shell: bash
+        run: find Server/mdbx-backend/src -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
