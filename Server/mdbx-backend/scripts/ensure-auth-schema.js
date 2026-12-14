@@ -1,60 +1,26 @@
 require('dotenv').config();
 
+const fs = require('fs');
+const path = require('path');
 const pool = require('../src/db');
 
-const createAuthTables = [
-  `CREATE TABLE IF NOT EXISTS \`user\` (
-    \`id\` varchar(36) NOT NULL,
-    \`name\` varchar(255) NOT NULL,
-    \`email\` varchar(255) NOT NULL,
-    \`mobile\` varchar(255) DEFAULT NULL,
-    \`password\` varchar(255) NOT NULL,
-    \`balance\` decimal(10,2) NOT NULL DEFAULT 0.00,
-    \`subscriber_id\` varchar(255) DEFAULT NULL,
-    PRIMARY KEY (\`id\`),
-    UNIQUE KEY \`uq_user_email\` (\`email\`),
-    KEY \`idx_user_mobile\` (\`mobile\`)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-  `CREATE TABLE IF NOT EXISTS \`subscribers\` (
-    \`id\` int NOT NULL AUTO_INCREMENT,
-    \`firstname\` varchar(255) NOT NULL,
-    \`address1\` varchar(255) NOT NULL,
-    \`country\` varchar(255) NOT NULL,
-    \`state\` varchar(255) NOT NULL,
-    \`dob\` date NOT NULL,
-    \`mobile\` varchar(255) NOT NULL,
-    \`alternatePhone\` varchar(255) DEFAULT NULL,
-    \`currency\` varchar(255) NOT NULL,
-    \`referral\` varchar(255) DEFAULT NULL,
-    \`referralPhone\` varchar(255) DEFAULT NULL,
-    \`nextOfKinName\` varchar(255) NOT NULL,
-    \`nextOfKinContact\` varchar(255) NOT NULL,
-    \`surname\` varchar(255) NOT NULL,
-    \`city\` varchar(255) NOT NULL,
-    \`gender\` varchar(255) NOT NULL,
-    \`password\` varchar(255) NOT NULL,
-    \`userId\` varchar(255) DEFAULT NULL,
-    \`othername\` varchar(255) DEFAULT NULL,
-    \`lga\` varchar(255) DEFAULT NULL,
-    \`joinEsusu\` varchar(255) NOT NULL DEFAULT 'no',
-    PRIMARY KEY (\`id\`),
-    UNIQUE KEY \`uq_subscribers_user_id\` (\`userId\`),
-    KEY \`idx_subscribers_mobile\` (\`mobile\`)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-  `CREATE TABLE IF NOT EXISTS \`users\` (
-    \`id\` int NOT NULL AUTO_INCREMENT,
-    \`email\` varchar(255) DEFAULT NULL,
-    \`password\` varchar(255) NOT NULL,
-    \`mobile\` varchar(255) NOT NULL,
-    \`random_number\` varchar(6) NOT NULL DEFAULT '381922',
-    PRIMARY KEY (\`id\`),
-    UNIQUE KEY \`uq_users_mobile\` (\`mobile\`),
-    UNIQUE KEY \`uq_users_email\` (\`email\`)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-];
+const schemaPath = path.join(__dirname, '../src/schema.sql');
 
-async function ensureOptionalSubscriberColumns() {
-  const [columns] = await pool.query(
+function getSchemaStatements() {
+  const schema = fs.readFileSync(schemaPath, 'utf8');
+  const statements = schema.match(
+    /CREATE TABLE IF NOT EXISTS\s+`[^`]+`\s*\([\s\S]*?\)\s*ENGINE=[^;]+;/gi,
+  );
+
+  if (!statements?.length) {
+    throw new Error(`No table definitions found in ${schemaPath}`);
+  }
+
+  return statements;
+}
+
+async function ensureOptionalSubscriberColumns(connection) {
+  const [columns] = await connection.query(
     `SELECT COLUMN_NAME
        FROM information_schema.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -63,17 +29,17 @@ async function ensureOptionalSubscriberColumns() {
   const columnNames = new Set(columns.map(({ COLUMN_NAME }) => COLUMN_NAME));
 
   if (!columnNames.has('lga')) {
-    await pool.query('ALTER TABLE `subscribers` ADD COLUMN `lga` varchar(255) DEFAULT NULL');
+    await connection.query('ALTER TABLE `subscribers` ADD COLUMN `lga` varchar(255) DEFAULT NULL');
   }
   if (!columnNames.has('joinEsusu')) {
-    await pool.query(
+    await connection.query(
       "ALTER TABLE `subscribers` ADD COLUMN `joinEsusu` varchar(255) NOT NULL DEFAULT 'no'",
     );
   }
 }
 
-async function copyLegacyAccounts() {
-  const [legacyUsers] = await pool.query(
+async function copyLegacyAccounts(connection) {
+  const [legacyUsers] = await connection.query(
     `SELECT TABLE_NAME
        FROM information_schema.TABLES
       WHERE TABLE_SCHEMA = DATABASE()
@@ -81,7 +47,7 @@ async function copyLegacyAccounts() {
   );
 
   if (legacyUsers.length) {
-    await pool.query(
+    await connection.query(
       `INSERT IGNORE INTO \`user\`
          (\`id\`, \`name\`, \`email\`, \`mobile\`, \`password\`, \`balance\`, \`subscriber_id\`)
        SELECT UUID(),
@@ -99,7 +65,7 @@ async function copyLegacyAccounts() {
     );
   }
 
-  await pool.query(
+  await connection.query(
     `INSERT IGNORE INTO \`user\`
        (\`id\`, \`name\`, \`email\`, \`mobile\`, \`password\`, \`balance\`, \`subscriber_id\`)
      SELECT UUID(),
@@ -120,18 +86,26 @@ async function copyLegacyAccounts() {
 }
 
 async function main() {
-  for (const statement of createAuthTables) {
-    await pool.query(statement);
-  }
+  const connection = await pool.getConnection();
 
-  await ensureOptionalSubscriberColumns();
-  await copyLegacyAccounts();
-  console.log('Auth database schema is ready.');
+  try {
+    await connection.query('SET FOREIGN_KEY_CHECKS = 0');
+    for (const statement of getSchemaStatements()) {
+      await connection.query(statement);
+    }
+    await connection.query('SET FOREIGN_KEY_CHECKS = 1');
+
+    await ensureOptionalSubscriberColumns(connection);
+    await copyLegacyAccounts(connection);
+    console.log('Database schema is ready.');
+  } finally {
+    connection.release();
+  }
 }
 
 main()
   .catch((error) => {
-    console.error('Could not prepare the auth database schema:', error.message);
+    console.error('Could not prepare the database schema:', error.message);
     process.exitCode = 1;
   })
   .finally(async () => {
