@@ -8,6 +8,7 @@
   "scripts": {
     "build": "echo \"No build step needed for Express\"",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "prestart": "node scripts/ensure-auth-schema.js",
     "start": "node src/index.js",
     "init-db": "node scripts/init-database.js",
     "dev": "nodemon src/index.js",
