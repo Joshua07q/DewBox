@@ -3,18 +3,9 @@
  * Automatically switches between development and production endpoints
  */
 
-// Get the environment mode from Vite
-const isDevelopment = import.meta.env.MODE === 'development';
-const isProduction = import.meta.env.MODE === 'production';
+import { API_BASE_URL } from './apiBaseUrl';
 
-// API Base URLs
-const API_URLS = {
-  development: 'http://localhost:4000',
-  production: import.meta.env.VITE_API_URL || 'https://your-production-api.railway.app', // Update with your Railway backend URL
-};
-
-// Select the appropriate API URL based on environment
-export const API_BASE_URL = isDevelopment ? API_URLS.development : API_URLS.production;
+export { API_BASE_URL };
 
 // API Endpoints
 export const API_ENDPOINTS = {

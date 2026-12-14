@@ -54,9 +54,10 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
           FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
         shell: bash
         run: |
-          required=(SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DEPLOY_PATH REMOTE_RESTART_COMMAND DB_HOST DB_USERNAME DB_PASSWORD DB_NAME JWT_SECRET PAYSTACK_SECRET_KEY FRONTEND_URL)
+          required=(SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DEPLOY_PATH REMOTE_RESTART_COMMAND DB_HOST DB_USERNAME DB_PASSWORD DB_NAME JWT_SECRET PAYSTACK_SECRET_KEY FRONTEND_URL VITE_API_URL)
           for name in "${required[@]}"; do
             if [[ -z "${!name}" ]]; then
               echo "Missing required dev environment secret: $name" >&2
@@ -90,6 +91,7 @@ jobs:
           JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
           PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
           FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+          CORS_ORIGINS: ${{ secrets.CORS_ORIGINS }}
           ADMIN_USER_ID: ${{ secrets.ADMIN_USER_ID }}
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_PAYSTACK_PUBLIC_KEY: ${{ secrets.VITE_PAYSTACK_PUBLIC_KEY }}
@@ -111,6 +113,7 @@ jobs:
             printf 'JWT_EXPIRES_IN=%s\n' "${JWT_EXPIRES_IN:-7d}"
             printf 'PAYSTACK_SECRET_KEY=%s\n' "$PAYSTACK_SECRET_KEY"
             printf 'FRONTEND_URL=%s\n' "$FRONTEND_URL"
+            printf 'CORS_ORIGINS=%s\n' "${CORS_ORIGINS:-}"
             printf 'ADMIN_USER_ID=%s\n' "${ADMIN_USER_ID:-}"
           } > "$RUNNER_TEMP/deploy/server/.env"
           chmod 600 "$RUNNER_TEMP/deploy/server/.env"
