@@ -32,6 +32,8 @@ jobs:
 
       - name: Build frontend
         working-directory: Client/MyDewbox
+        env:
+          VITE_API_URL: https://api.invalid
         run: npm run build
 
       - name: Install backend dependencies

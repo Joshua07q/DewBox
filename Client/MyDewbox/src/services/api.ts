@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config/apiBaseUrl';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: (import.meta as any).env?.VITE_API_URL || 'http://localhost:4000',
+  baseURL: API_BASE_URL,
 });
 
 // Helper to ensure no double slashes in endpoint
