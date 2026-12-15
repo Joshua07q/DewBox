@@ -138,6 +138,8 @@ CREATE TABLE IF NOT EXISTS `subscribers` (
   `password` varchar(255) NOT NULL,
   `userId` varchar(255) DEFAULT NULL,
   `othername` varchar(255) DEFAULT NULL,
+  `lga` varchar(255) DEFAULT NULL,
+  `joinEsusu` varchar(255) NOT NULL DEFAULT 'no',
   PRIMARY KEY (`id`),
   UNIQUE KEY `REL_3e82da94a504e2d6dff5c9f393` (`userId`),
   CONSTRAINT `FK_3e82da94a504e2d6dff5c9f393f` FOREIGN KEY (`userId`) REFERENCES `user` (`id`)
