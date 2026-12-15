@@ -252,9 +252,11 @@ const SubscribeTo = () => {
         navigate("/signin");
       }
     } catch (error) {
-      
-      const errorMessage = error.response?.data?.error || 
-                          error.response?.data?.message || 
+      const errorMessage = error?.responseData?.error ||
+                          error?.responseData?.message ||
+                          error?.response?.data?.error ||
+                          error?.response?.data?.message ||
+                          error?.message ||
                           "Registration failed. Please try again.";
 
       toast.error(errorMessage);

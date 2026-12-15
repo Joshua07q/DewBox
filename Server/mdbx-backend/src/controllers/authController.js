@@ -11,7 +11,14 @@ class AuthController {
                 token
             });
         } catch (error) {
-            return res.status(500).json({
+            console.error('[auth:register] Registration failed:', error.stack || error.message);
+            const statusCode = error.code === 'ER_DUP_ENTRY'
+                || error.message === 'Mobile already registered'
+                ? 409
+                : error.message === 'Mobile and password are required'
+                    ? 400
+                    : 500;
+            return res.status(statusCode).json({
                 status: 'error',
                 message: error.message || 'Internal server error during registration'
             });
