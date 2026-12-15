@@ -61,6 +61,25 @@ async function assertDatabaseIsEmpty(connection, tableNames) {
   }
 }
 
+async function ensureSubscriberRegistrationColumns(connection) {
+  const [columns] = await connection.query(
+    `SELECT COLUMN_NAME
+       FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'subscribers'`,
+  );
+  const columnNames = new Set(columns.map(({ COLUMN_NAME }) => COLUMN_NAME));
+
+  if (!columnNames.has('lga')) {
+    await connection.query('ALTER TABLE `subscribers` ADD COLUMN `lga` varchar(255) DEFAULT NULL');
+  }
+  if (!columnNames.has('joinEsusu')) {
+    await connection.query(
+      "ALTER TABLE `subscribers` ADD COLUMN `joinEsusu` varchar(255) NOT NULL DEFAULT 'no'",
+    );
+  }
+}
+
 function prepareBackupSql() {
   let sql = fs.readFileSync(backupPath, 'utf8');
 
@@ -101,6 +120,7 @@ async function main() {
     );
 
     await connection.query(prepareBackupSql());
+    await ensureSubscriberRegistrationColumns(connection);
 
     const tablesAfter = await getTableNames(connection);
     let totalRows = 0;

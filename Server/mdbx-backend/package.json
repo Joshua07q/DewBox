@@ -11,6 +11,7 @@
     "prestart": "node scripts/ensure-auth-schema.js",
     "start": "node src/index.js",
     "init-db": "node scripts/init-database.js",
+    "db:ensure-schema": "node scripts/ensure-auth-schema.js",
     "db:import-backup": "node scripts/import-dev-backup.js",
     "dev": "nodemon src/index.js",
     "start:dev": "nest start --watch",
