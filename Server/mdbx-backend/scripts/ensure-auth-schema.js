@@ -28,13 +28,19 @@ async function ensureOptionalSubscriberColumns(connection) {
   );
   const columnNames = new Set(columns.map(({ COLUMN_NAME }) => COLUMN_NAME));
 
-  if (!columnNames.has('lga')) {
-    await connection.query('ALTER TABLE `subscribers` ADD COLUMN `lga` varchar(255) DEFAULT NULL');
-  }
-  if (!columnNames.has('joinEsusu')) {
-    await connection.query(
-      "ALTER TABLE `subscribers` ADD COLUMN `joinEsusu` varchar(255) NOT NULL DEFAULT 'no'",
-    );
+  const missingColumns = [
+    ['lga', '`lga` varchar(255) DEFAULT NULL'],
+    ['joinEsusu', "`joinEsusu` varchar(255) NOT NULL DEFAULT 'no'"],
+    ['contribution_mode', "`contribution_mode` varchar(32) NOT NULL DEFAULT 'auto'"],
+    ['ica_balance', "`ica_balance` decimal(10,2) NOT NULL DEFAULT '0.00'"],
+    ['piggy_balance', "`piggy_balance` decimal(10,2) NOT NULL DEFAULT '0.00'"],
+    ['createdAt', '`createdAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)'],
+  ];
+
+  for (const [name, definition] of missingColumns) {
+    if (!columnNames.has(name)) {
+      await connection.query(`ALTER TABLE \`subscribers\` ADD COLUMN ${definition}`);
+    }
   }
 }
 

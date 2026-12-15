@@ -140,6 +140,10 @@ CREATE TABLE IF NOT EXISTS `subscribers` (
   `othername` varchar(255) DEFAULT NULL,
   `lga` varchar(255) DEFAULT NULL,
   `joinEsusu` varchar(255) NOT NULL DEFAULT 'no',
+  `contribution_mode` varchar(32) NOT NULL DEFAULT 'auto',
+  `ica_balance` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `piggy_balance` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `createdAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   UNIQUE KEY `REL_3e82da94a504e2d6dff5c9f393` (`userId`),
   CONSTRAINT `FK_3e82da94a504e2d6dff5c9f393f` FOREIGN KEY (`userId`) REFERENCES `user` (`id`)
