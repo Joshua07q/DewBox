@@ -120,6 +120,7 @@ router.get('/me', authenticateToken, async (req, res) => {
       data: transactions
     });
   } catch (err) {
+    console.error('[GET /users/transactions/me] Failed to get transactions:', err);
     return res.status(500).json({ status: 'error', message: 'Failed to get transactions' });
   }
 });
@@ -132,6 +133,7 @@ router.get('/', authenticateToken, async (req, res) => {
     );
     return res.json({ status: 'success', data: rows });
   } catch (err) {
+    console.error('[GET /users/transactions] Failed to fetch transactions:', err);
     return res.status(500).json({ status: 'error', message: 'Failed to fetch transactions' });
   }
 });
