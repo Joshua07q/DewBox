@@ -61,10 +61,15 @@ export const apiService = {
       return response.data;
     } catch (error: any) {
       if (error.response) {
-        throw error.response.data;
-      } else {
-        throw error;
+        const responseData = error.response.data || {};
+        const registrationError: any = new Error(
+          responseData.message || responseData.error || 'Registration failed. Please try again.',
+        );
+        registrationError.status = error.response.status;
+        registrationError.responseData = responseData;
+        throw registrationError;
       }
+      throw error;
     }
   },
   checkAuth: async () => {
