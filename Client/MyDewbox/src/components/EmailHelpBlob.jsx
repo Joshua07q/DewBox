@@ -1,10 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-
-export const SUPPORT_EMAIL = "sunkkyoludimu@gmail.com";
-export const SUPPORT_PHONE = (import.meta.env.VITE_SUPPORT_PHONE || "+2348030000000").trim();
-export const SUPPORT_WHATSAPP = (import.meta.env.VITE_SUPPORT_WHATSAPP || SUPPORT_PHONE).trim();
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from "../config/support";
 
 const EmailHelpBlob = ({ protectedView = false }) => {
   const defaultSubject = encodeURIComponent("MDBX support request");
