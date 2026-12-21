@@ -71,6 +71,8 @@ const SubscribeTo = () => {
 
   // Location data states
   const [countries, setCountries] = useState([]);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [isCountryPickerOpen, setIsCountryPickerOpen] = useState(false);
   const [states, setStates] = useState([]);
   const [, setCities] = useState([]);
   const [lgas, setLgas] = useState([]);
@@ -106,6 +108,9 @@ const SubscribeTo = () => {
   // Watch for country, state changes to load dependent data
   const selectedCountry = watch("country");
   const selectedState = watch("state");
+  const filteredCountries = countries.filter((country) =>
+    country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+  );
 
   // Load countries on mount
   React.useEffect(() => {
@@ -377,6 +382,7 @@ const SubscribeTo = () => {
             <Input
               label="Date of Birth"
               type="date"
+              lang="en-GB"
               icon={<Calendar size={20} />}
               error={errors.dob?.message}
               required
@@ -448,18 +454,57 @@ const SubscribeTo = () => {
               <label className="block text-xs font-medium text-gray-600 mb-1.5">
                 Country <span className="text-red-500 ml-1">*</span>
               </label>
-              <select
-                {...register("country")}
-                className="w-full px-3 py-2 border border-gray-300 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-blue-600/10 focus:border-blue-600 outline-none transition-all duration-150 text-sm"
-                disabled={loadingLocations}
-              >
-                <option value="">Select country</option>
-                {countries.map((country) => (
-                  <option key={country.name} value={country.name}>
-                    {country.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <input
+                  type="search"
+                  value={isCountryPickerOpen ? countrySearch : selectedCountry || ""}
+                  onFocus={() => {
+                    setCountrySearch("");
+                    setIsCountryPickerOpen(true);
+                  }}
+                  onChange={(event) => {
+                    setCountrySearch(event.target.value);
+                    setIsCountryPickerOpen(true);
+                  }}
+                  onBlur={() => setTimeout(() => setIsCountryPickerOpen(false), 120)}
+                  placeholder="Search countries"
+                  autoComplete="off"
+                  disabled={loadingLocations}
+                  aria-label="Search and select country"
+                  aria-expanded={isCountryPickerOpen}
+                  aria-controls="country-options"
+                  aria-invalid={!!errors.country}
+                  className="w-full min-h-[44px] px-3 py-2 border border-gray-300 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-blue-600/10 focus:border-blue-600 outline-none transition-all duration-150 text-sm"
+                />
+                {isCountryPickerOpen && (
+                  <div
+                    id="country-options"
+                    role="listbox"
+                    aria-label="Countries"
+                    className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+                  >
+                    {filteredCountries.length ? filteredCountries.map((country) => (
+                      <button
+                        key={country.name}
+                        type="button"
+                        role="option"
+                        aria-selected={selectedCountry === country.name}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => {
+                          setValue("country", country.name, { shouldValidate: true, shouldDirty: true });
+                          setCountrySearch("");
+                          setIsCountryPickerOpen(false);
+                        }}
+                        className="block w-full px-3 py-2.5 text-left text-sm text-gray-900 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none"
+                      >
+                        {country.name}
+                      </button>
+                    )) : (
+                      <p className="px-3 py-2.5 text-sm text-gray-500">No countries found.</p>
+                    )}
+                  </div>
+                )}
+              </div>
               {errors.country && (
                 <p className="text-red-500 text-xs mt-1.5">{errors.country.message}</p>
               )}
