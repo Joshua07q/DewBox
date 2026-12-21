@@ -12,7 +12,7 @@ import {
 import Card from "./ui/Card";
 import Button from "./ui/Button";
 import { apiService } from "../services/api";
-import DMLogo from "../assets/DMLogo.png";
+import DMLogo from "../assets/coopex-mark.svg";
 
 const routeBannerMap = [
   {
