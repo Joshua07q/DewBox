@@ -39,7 +39,7 @@ const SignIn = () => {
     register,
     handleSubmit,
     setValue,
-    getValues,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
@@ -47,6 +47,7 @@ const SignIn = () => {
       rememberMe: false,
     },
   });
+  const mobileValue = watch('mobile') || '';
 
   const onSubmit = async (data) => {
     setIsLoading(true);
@@ -113,8 +114,8 @@ const SignIn = () => {
                 <div className="relative">
                   <PhoneInput
                     country={'ng'}
-                    value={getValues('mobile')}
-                    onChange={(phone) => setValue('mobile', phone, { shouldValidate: true })}
+                    value={mobileValue}
+                    onChange={(phone) => setValue('mobile', phone, { shouldValidate: true, shouldDirty: true })}
                     inputClass="!w-full !h-12 !text-base !pl-12 !bg-[var(--color-background)] !border-[var(--color-border)] !text-[var(--color-text-primary)] !rounded-lg focus:!border-primary-500 focus:!ring-1 focus:!ring-primary-500 transition-colors"
                     buttonClass="!bg-[var(--color-surface)] !border-[var(--color-border)] !rounded-l-lg hover:!bg-[var(--color-surface-hover)]"
                     dropdownClass="!bg-[var(--color-surface-elevated)] !text-[var(--color-text-primary)]"

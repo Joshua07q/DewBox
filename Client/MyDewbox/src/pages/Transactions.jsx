@@ -5,7 +5,6 @@ import * as yup from "yup";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 import PaystackPop from "@paystack/inline-js";
 import { Wallet, Building2, ArrowLeftRight, Send, ArrowLeft, CheckCircle2, History } from "lucide-react";
 import apiService from "../services/api";
@@ -64,7 +63,7 @@ const walletSchema = yup.object().shape({
         .required("Password is required for security"),
 });
 
-const TransactionOption = ({ type, icon: Icon, label, color, onClick, isActive }) => (
+const TransactionOption = ({ icon: Icon, label, color, onClick, isActive }) => (
     <motion.button
         type="button"
         className={`p-4 rounded-lg cursor-pointer bg-[var(--color-surface)] border transition-all duration-150 text-left w-full ${
@@ -155,7 +154,6 @@ const Transactions = () => {
     const [accountName, setAccountName] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
     const queryClient = useQueryClient();
-    const navigate = useNavigate();
 
     // Handle URL parameters to auto-select transaction type
     useEffect(() => {
@@ -169,7 +167,7 @@ const Transactions = () => {
 
 
     // Fetch transaction history
-    const { data: transactionsData, isLoading: isLoadingTransactions, error: transactionsError, refetch: refetchTransactions } = useQuery({
+    const { data: transactionsData, isLoading: isLoadingTransactions } = useQuery({
         queryKey: ['transactions'],
         queryFn: () => apiService.getTransactions(),
         retry: 1,
@@ -258,7 +256,7 @@ const Transactions = () => {
             } else {
                 toast.error(data?.message || 'Payment verification failed');
             }
-        } catch (err) {
+        } catch {
             toast.error('Failed to verify payment');
         }
     };
@@ -291,7 +289,6 @@ const Transactions = () => {
         onSuccess: (response) => {
             
             const accessCode = response?.data?.access_code;
-            const reference = response?.data?.reference;
             
             if (accessCode) {
                 // Use Paystack Popup
@@ -398,16 +395,6 @@ const Transactions = () => {
         onError: (error) => {
             const errorMessage = error.response?.data?.message || "Failed to process transfer";
             toast.error(errorMessage);
-        }
-    });
-
-    const verifyBankMutation = useMutation({
-        mutationFn: (data) => apiService.verifyBankAccount(data),
-        onSuccess: (data) => {
-            toast.success(`Account verified: ${data.accountName}`);
-        },
-        onError: (error) => {
-            toast.error(error.response?.data?.message || "Failed to verify account");
         }
     });
 

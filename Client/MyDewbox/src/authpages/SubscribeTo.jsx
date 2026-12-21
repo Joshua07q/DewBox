@@ -72,7 +72,7 @@ const SubscribeTo = () => {
   // Location data states
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([]);
+  const [, setCities] = useState([]);
   const [lgas, setLgas] = useState([]);
   const [loadingLocations, setLoadingLocations] = useState(false);
 
@@ -106,6 +106,9 @@ const SubscribeTo = () => {
   // Watch for country, state changes to load dependent data
   const selectedCountry = watch("country");
   const selectedState = watch("state");
+  const mobileValue = watch("mobile") || "";
+  const alternatePhoneValue = watch("alternatePhone") || "";
+  const nextOfKinContactValue = watch("nextOfKinContact") || "";
 
   // Load countries on mount
   React.useEffect(() => {
@@ -118,7 +121,7 @@ const SubscribeTo = () => {
         } else {
           toast.error('Failed to load countries. Please refresh the page.');
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to load countries. Please refresh the page.');
         // Set fallback countries
         setCountries([
@@ -152,7 +155,7 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setStates(response.data);
           }
-        } catch (error) {
+        } catch {
           // Don't show error toast for states as they might not be available
         } finally {
           setLoadingLocations(false);
@@ -175,7 +178,7 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setCities(response.data);
           }
-        } catch (error) {
+        } catch {
           // Cities might not be available for all states
         } finally {
           setLoadingLocations(false);
@@ -200,7 +203,8 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setLgas(response.data);
           }
-        } catch (error) {
+        } catch {
+          // Some regions do not provide local government data.
         } finally {
           setLoadingLocations(false);
         }
@@ -318,20 +322,8 @@ const SubscribeTo = () => {
               </label>
               <PhoneInput
                 country={'ng'}
-                value={formData.mobile || ''}
-                onChange={(value, country) => {
-                  // Safely handle the onChange event
-                  const event = {
-                    target: {
-                      name: 'mobile',
-                      value: value
-                    }
-                  };
-                  const mobileField = register("mobile");
-                  if (mobileField.onChange) {
-                    mobileField.onChange(event);
-                  }
-                }}
+                value={mobileValue}
+                onChange={(value) => setValue("mobile", value, { shouldValidate: true, shouldDirty: true })}
                 inputClass="w-full"
                 containerClass="phone-input-container"
                 inputProps={{
@@ -349,19 +341,8 @@ const SubscribeTo = () => {
               </label>
               <PhoneInput
                 country={'ng'}
-                value={formData.alternatePhone || ''}
-                onChange={(value, country) => {
-                  const event = {
-                    target: {
-                      name: 'alternatePhone',
-                      value: value
-                    }
-                  };
-                  const alternatePhoneField = register("alternatePhone");
-                  if (alternatePhoneField.onChange) {
-                    alternatePhoneField.onChange(event);
-                  }
-                }}
+                value={alternatePhoneValue}
+                onChange={(value) => setValue("alternatePhone", value, { shouldValidate: true, shouldDirty: true })}
                 inputClass="w-full"
                 containerClass="phone-input-container"
                 inputProps={{
@@ -565,19 +546,8 @@ const SubscribeTo = () => {
                 </label>
                 <PhoneInput
                   country={'ng'}
-                  value={formData.nextOfKinContact || ''}
-                  onChange={(value, country) => {
-                    const event = {
-                      target: {
-                        name: 'nextOfKinContact',
-                        value: value
-                      }
-                    };
-                    const nextOfKinContactField = register("nextOfKinContact");
-                    if (nextOfKinContactField.onChange) {
-                      nextOfKinContactField.onChange(event);
-                    }
-                  }}
+                  value={nextOfKinContactValue}
+                  onChange={(value) => setValue("nextOfKinContact", value, { shouldValidate: true, shouldDirty: true })}
                   inputClass="w-full"
                   containerClass="phone-input-container"
                   inputProps={{

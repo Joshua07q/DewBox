@@ -9,7 +9,7 @@ export const useAuthStore = create((set) => ({
     try {
       const response = await axios.get("/api/users");
       set({ users: response.data });
-    } catch (error) {
+    } catch {
       // Error handled silently for security
     }
   },

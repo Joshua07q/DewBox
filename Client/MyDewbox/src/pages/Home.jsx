@@ -588,7 +588,7 @@ const Homepage = () => {
               }}
               className="text-sm text-[#0066FF] hover:underline font-medium"
             >
-              Add to Piggy ->
+              Add to Piggy {"->"}
             </button>
             {expandedContributionInfo === "piggy" && (
               <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-secondary)]">
