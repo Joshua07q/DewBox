@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
-import DMLogo from "./assets/DMLogo.png";
+import DMLogo from "./assets/coopex-mark.svg";
 import EmailHelpBlob, { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from "./components/EmailHelpBlob";
 
 const howItWorksSteps = [

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Home, Wallet, PlusCircle, User, LogOut, ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { useAuthStore } from "../../store/authstore";
-import DMLogo from "../../assets/DMLogo.png";
+import DMLogo from "../../assets/coopex-mark.svg";
 
 const DesktopSidebar = ({ isCollapsed = false, onToggleCollapse }) => {
   const navigate = useNavigate();
