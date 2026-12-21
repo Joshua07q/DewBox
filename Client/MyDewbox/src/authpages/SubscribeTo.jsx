@@ -106,6 +106,9 @@ const SubscribeTo = () => {
   // Watch for country, state changes to load dependent data
   const selectedCountry = watch("country");
   const selectedState = watch("state");
+  const mobileValue = watch("mobile") || "";
+  const alternatePhoneValue = watch("alternatePhone") || "";
+  const nextOfKinContactValue = watch("nextOfKinContact") || "";
 
   // Load countries on mount
   React.useEffect(() => {
@@ -319,20 +322,8 @@ const SubscribeTo = () => {
               </label>
               <PhoneInput
                 country={'ng'}
-                value={formData.mobile || ''}
-                onChange={(value) => {
-                  // Safely handle the onChange event
-                  const event = {
-                    target: {
-                      name: 'mobile',
-                      value: value
-                    }
-                  };
-                  const mobileField = register("mobile");
-                  if (mobileField.onChange) {
-                    mobileField.onChange(event);
-                  }
-                }}
+                value={mobileValue}
+                onChange={(value) => setValue("mobile", value, { shouldValidate: true, shouldDirty: true })}
                 inputClass="w-full"
                 containerClass="phone-input-container"
                 inputProps={{
@@ -350,19 +341,8 @@ const SubscribeTo = () => {
               </label>
               <PhoneInput
                 country={'ng'}
-                value={formData.alternatePhone || ''}
-                onChange={(value) => {
-                  const event = {
-                    target: {
-                      name: 'alternatePhone',
-                      value: value
-                    }
-                  };
-                  const alternatePhoneField = register("alternatePhone");
-                  if (alternatePhoneField.onChange) {
-                    alternatePhoneField.onChange(event);
-                  }
-                }}
+                value={alternatePhoneValue}
+                onChange={(value) => setValue("alternatePhone", value, { shouldValidate: true, shouldDirty: true })}
                 inputClass="w-full"
                 containerClass="phone-input-container"
                 inputProps={{
@@ -566,19 +546,8 @@ const SubscribeTo = () => {
                 </label>
                 <PhoneInput
                   country={'ng'}
-                  value={formData.nextOfKinContact || ''}
-                  onChange={(value) => {
-                    const event = {
-                      target: {
-                        name: 'nextOfKinContact',
-                        value: value
-                      }
-                    };
-                    const nextOfKinContactField = register("nextOfKinContact");
-                    if (nextOfKinContactField.onChange) {
-                      nextOfKinContactField.onChange(event);
-                    }
-                  }}
+                  value={nextOfKinContactValue}
+                  onChange={(value) => setValue("nextOfKinContact", value, { shouldValidate: true, shouldDirty: true })}
                   inputClass="w-full"
                   containerClass="phone-input-container"
                   inputProps={{
