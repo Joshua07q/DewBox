@@ -8,7 +8,7 @@ import Dashboard from './Dashboard';
 import { useAuthStore } from './store/authstore';
 
 const ProtectedRoute = ({ children, requiresContribution = false }) => {
-    const { isSignedIn, user, hasContributed } = useAuthStore();
+    const { isSignedIn, hasContributed } = useAuthStore();
 
     if (!isSignedIn) {
         return <Navigate to="/signin" replace />;

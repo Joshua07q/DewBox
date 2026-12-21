@@ -72,7 +72,7 @@ const SubscribeTo = () => {
   // Location data states
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([]);
+  const [, setCities] = useState([]);
   const [lgas, setLgas] = useState([]);
   const [loadingLocations, setLoadingLocations] = useState(false);
 
@@ -118,7 +118,7 @@ const SubscribeTo = () => {
         } else {
           toast.error('Failed to load countries. Please refresh the page.');
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to load countries. Please refresh the page.');
         // Set fallback countries
         setCountries([
@@ -152,7 +152,7 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setStates(response.data);
           }
-        } catch (error) {
+        } catch {
           // Don't show error toast for states as they might not be available
         } finally {
           setLoadingLocations(false);
@@ -175,7 +175,7 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setCities(response.data);
           }
-        } catch (error) {
+        } catch {
           // Cities might not be available for all states
         } finally {
           setLoadingLocations(false);
@@ -200,7 +200,8 @@ const SubscribeTo = () => {
           if (response.success && response.data) {
             setLgas(response.data);
           }
-        } catch (error) {
+        } catch {
+          // Some regions do not provide local government data.
         } finally {
           setLoadingLocations(false);
         }
@@ -319,7 +320,7 @@ const SubscribeTo = () => {
               <PhoneInput
                 country={'ng'}
                 value={formData.mobile || ''}
-                onChange={(value, country) => {
+                onChange={(value) => {
                   // Safely handle the onChange event
                   const event = {
                     target: {
@@ -350,7 +351,7 @@ const SubscribeTo = () => {
               <PhoneInput
                 country={'ng'}
                 value={formData.alternatePhone || ''}
-                onChange={(value, country) => {
+                onChange={(value) => {
                   const event = {
                     target: {
                       name: 'alternatePhone',
@@ -566,7 +567,7 @@ const SubscribeTo = () => {
                 <PhoneInput
                   country={'ng'}
                   value={formData.nextOfKinContact || ''}
-                  onChange={(value, country) => {
+                  onChange={(value) => {
                     const event = {
                       target: {
                         name: 'nextOfKinContact',

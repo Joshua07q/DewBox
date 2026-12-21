@@ -281,7 +281,7 @@ const Transactions = () => {
             } else {
                 toast.error('Payment verification failed');
             }
-        } catch (err) {
+        } catch {
             toast.error('Failed to verify payment');
         }
     };
@@ -330,7 +330,6 @@ const Transactions = () => {
         onSuccess: (response) => {
             
             const accessCode = response?.data?.access_code;
-            const reference = response?.data?.reference;
             
             if (accessCode) {
                 // Use Paystack Popup
@@ -437,16 +436,6 @@ const Transactions = () => {
         onError: (error) => {
             const errorMessage = error.response?.data?.message || "Failed to process transfer";
             toast.error(errorMessage);
-        }
-    });
-
-    const verifyBankMutation = useMutation({
-        mutationFn: (data) => apiService.verifyBankAccount(data),
-        onSuccess: (data) => {
-            toast.success(`Account verified: ${data.accountName}`);
-        },
-        onError: (error) => {
-            toast.error(error.response?.data?.message || "Failed to verify account");
         }
     });
 
