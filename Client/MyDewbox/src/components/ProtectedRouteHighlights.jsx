@@ -12,7 +12,7 @@ import {
 import Card from "./ui/Card";
 import Button from "./ui/Button";
 import { apiService } from "../services/api";
-import DMLogo from "../assets/coopex-mark.svg";
+import DMLogo from "../assets/assets/coopex-logo.png";
 
 const routeBannerMap = [
   {
@@ -58,7 +58,7 @@ const LogoPill = ({ item }) => {
   if (item.type === "image") {
     return (
       <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
-        <img src={item.src} alt={`${item.name} logo`} className="h-4 w-4 object-contain" />
+        <img src={item.src} alt={`${item.name} logo`} className="h-6 w-10 object-contain" />
         <span className="text-xs font-semibold text-[var(--color-text-primary)]">{item.name}</span>
       </div>
     );
@@ -124,7 +124,7 @@ const ProtectedRouteHighlights = ({ variant = "desktop" }) => {
       <Card variant="elevated" padding="md" className="overflow-hidden">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <img src={DMLogo} alt="COOPEX logo" className="h-7 w-7 rounded-md object-contain shrink-0" />
+            <img src={DMLogo} alt="COOPEX MYDEWBOX logo" className="h-8 w-12 object-contain shrink-0" />
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-[var(--color-text-primary)] leading-tight">{banner.title}</h2>
               <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{banner.text}</p>
@@ -163,7 +163,7 @@ const ProtectedRouteHighlights = ({ variant = "desktop" }) => {
     <div className="space-y-4">
       <Card variant="elevated" padding="md" className="overflow-hidden">
         <div className="flex items-start gap-3">
-          <img src={DMLogo} alt="COOPEX logo" className="h-9 w-9 rounded-md object-contain shrink-0" />
+          <img src={DMLogo} alt="COOPEX MYDEWBOX logo" className="h-10 w-16 object-contain shrink-0" />
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
               Protected Route Insight

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Home, Wallet, PlusCircle, User, LogOut, ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { useAuthStore } from "../../store/authstore";
-import DMLogo from "../../assets/coopex-mark.svg";
+import DMLogo from "../../assets/assets/coopex-logo.png";
 
 const DesktopSidebar = ({ isCollapsed = false, onToggleCollapse }) => {
   const navigate = useNavigate();
@@ -51,23 +51,15 @@ const DesktopSidebar = ({ isCollapsed = false, onToggleCollapse }) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <img src={DMLogo} alt="MDBX logo" className="h-10 w-10" />
-              <div className="flex flex-col">
-                <span className="text-lg font-bold text-[var(--color-text-primary)] leading-none">
-                  COOPEX
-                </span>
-                <span className="text-xs text-[var(--color-text-secondary)] font-medium">
-                  mydewbox
-                </span>
-              </div>
+              <img src={DMLogo} alt="COOPEX MYDEWBOX logo" className="h-12 w-20 object-contain" />
             </motion.div>
           )}
         </AnimatePresence>
         {isCollapsed && (
           <motion.img
             src={DMLogo}
-            alt="MDBX logo"
-            className="h-10 w-10 mx-auto"
+            alt="COOPEX MYDEWBOX logo"
+            className="h-8 w-12 mx-auto object-contain"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}

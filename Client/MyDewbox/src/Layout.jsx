@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
-import DMLogo from "./assets/coopex-mark.svg";
+import DMLogo from "./assets/assets/coopex-logo.png";
 import EmailHelpBlob, { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP } from "./components/EmailHelpBlob";
 
 const howItWorksSteps = [
@@ -416,13 +416,9 @@ const Layout = () => {
           <a href="#top" className="flex items-center gap-2" aria-label="MDBX home">
             <img
               src={DMLogo}
-              alt="MDBX logo"
-              className="h-9 w-9 rounded-xl object-contain"
+              alt="COOPEX MYDEWBOX logo"
+              className="h-12 w-20 object-contain"
             />
-            <div>
-              <p className="text-sm font-bold leading-none">COOPEX</p>
-              <p className="text-xs text-slate-500">mydewbox</p>
-            </div>
           </a>
 
           <div className="hidden md:flex items-center gap-1">
