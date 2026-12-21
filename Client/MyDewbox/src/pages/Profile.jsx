@@ -266,7 +266,7 @@ const Profile = () => {
       email: subscriber.email || "No email available",
       profileImage: subscriber.profileImage || "",
       memberSince: subscriber.createdAt
-        ? new Date(subscriber.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" })
+        ? new Date(subscriber.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
         : "N/A",
       walletBalance: Number.parseFloat(subscriber.balance) || 0,
       icaBalance: Number.parseFloat(subscriber.ica_balance) || 0,

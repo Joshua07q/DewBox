@@ -101,10 +101,10 @@ const TransactionHistory = ({ transactions = [], isLoading = false }) => {
         const grouped = {};
         filtered.forEach(transaction => {
             const date = new Date(transaction.createdAt);
-            const dateKey = date.toLocaleDateString('en-US', { 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
+            const dateKey = date.toLocaleDateString('en-GB', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
             });
 
             if (!grouped[dateKey]) {
